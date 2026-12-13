@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gift Offers</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { background-color: #0f1722; color: white; font-family: -apple-system, sans-serif; margin: 0; padding: 15px; padding-bottom: 50px; }
+        .card { background-color: #1b2533; border-radius: 16px; padding: 15px; margin-bottom: 15px; border: 1px solid #2a3748; }
+        .title { font-size: 16px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        input[type="text"], input[type="number"] { background-color: #0f1722; border: 1px solid #2a3748; color: white; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box; font-size: 16px; }
+        .btn-group { display: flex; gap: 10px; margin-bottom: 10px; }
+        .btn { background-color: #0f1722; border: 1px solid #2a3748; color: #8b9aa8; padding: 10px; border-radius: 8px; text-align: center; flex: 1; font-size: 14px; cursor: pointer; }
+        .btn-main { background-color: #4ade80; color: #0f1722; font-weight: bold; border: none; padding: 15px; border-radius: 12px; width: 100%; font-size: 16px; cursor: pointer; margin-top: 10px;}
+        .result-box { background-color: rgba(74, 222, 128, 0.1); border: 1px solid #4ade80; border-radius: 12px; padding: 15px; margin-top: 15px; display: none; }
+        .result-text { font-size: 14px; margin-bottom: 10px; }
+        .copy-btn { background-color: rgba(74, 222, 128, 0.2); color: #4ade80; border: none; padding: 10px; border-radius: 8px; width: 100%; font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="title">Сумма предложения <span style="color: #4ade80;">● Telegram Stars</span></div>
+        <input type="number" id="amount" value="500" style="margin-bottom: 10px;">
+        <div class="btn-group">
+            <div class="btn" onclick="setAmount(100)">100</div>
+            <div class="btn" onclick="setAmount(500)">500</div>
+            <div class="btn" onclick="setAmount(1000)">1 000</div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="title">Ссылка на подарок (NFT) <span style="color: #4ade80;">● обязательно</span></div>
+        <input type="text" id="nft_link" placeholder="https://t.me/nft/...">
+    </div>
+    <button class="btn-main" onclick="createOffer()">Сформировать временный хеш</button>
+    <div class="card result-box" id="resultBox">
+        <div class="title">Оффер создан</div>
+        <div class="result-text" id="hashDisplay"></div>
+        <button class="copy-btn" onclick="copyHash()">Копировать команду</button>
+    </div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        let currentHash = "";
+
+        function setAmount(val) { document.getElementById('amount').value = val; }
+
+        async function createOffer() {
+            const amount = document.getElementById('amount').value;
+            const nft_link = document.getElementById('nft_link').value;
+            if (!nft_link) { alert("Вставь ссылку на NFT!"); return; }
+
+            const response = await fetch('/api/create_offer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: amount, nft_link: nft_link })
+            });
+            const data = await response.json();
+            currentHash = data.hash;
+            document.getElementById('resultBox').style.display = 'block';
+            document.getElementById('hashDisplay').innerText = `@${data.bot_username} ${data.hash}`;
+        }
+
+        function copyHash() {
+            navigator.clipboard.writeText(`@${document.getElementById('hashDisplay').innerText.split(' ')[0].replace('@','')} ${currentHash}`);
+            alert("Команда скопирована");
+        }
+    </script>
+</body>
+</html>
